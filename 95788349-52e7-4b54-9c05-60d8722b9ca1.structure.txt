@@ -1,0 +1,89 @@
+======================================================================
+HDF5 File: C:\satnog_data\Data_Structure_Project\95788349-52e7-4b54-9c05-60d8722b9ca1.h5
+======================================================================
+
+[1] File Attributes
+    Attributes:
+      - artifact_version: 2
+      - metadata: {"observation_id": 15398778, "frequency": "401617700", "tle": "0 PEARL-1B\n1 68980U 26100A   26312.14879373  .00002665  00000-0  27471-3 0  9999\n2 68980  97.7197 206.4735 0008232  39.1534 321.0278 14.91047943 28139\n", "location": {"latitude": 24.971562604021216, "longitude": 121.19205965975814, "altitude": 190.0}}
+
+[2] HDF5 Structure
+
+[Group] /waterfall
+    Attributes:
+      - absolute_time_unit: seconds
+      - data_max_unit: dB
+      - data_min_unit: dB
+      - data_unit: div
+      - frequency_unit: kHz
+      - offset_in_stds: -2.0
+      - offset_unit: dB
+      - relative_time_unit: seconds
+      - scale_in_stds: 8.0
+      - scale_unit: dB/div
+      - start_time: 2026-11-10T14:10:10.852307Z
+
+[Dataset] /waterfall/absolute_time
+    Shape: (6499,)
+    Data type: int64
+    Dimensions: 1
+    Number of elements: 6499
+    Storage size: 24234 bytes
+    Attributes:
+      - DIMENSION_LABELS: ['Time (seconds)']
+
+[Dataset] /waterfall/data
+    Shape: (6499, 1024)
+    Data type: uint8
+    Dimensions: 2
+    Number of elements: 6654976
+    Storage size: 5766819 bytes
+    Attributes:
+      - DIMENSION_LABELS: ['Frequency (kHz)', 'Time (seconds)']
+
+[Dataset] /waterfall/frequency
+    Shape: (1024,)
+    Data type: float64
+    Dimensions: 1
+    Number of elements: 1024
+    Storage size: 2729 bytes
+    Attributes:
+      - DIMENSION_LABELS: ['Frequency (kHz)']
+
+[Dataset] /waterfall/offset
+    Shape: (1024,)
+    Data type: float32
+    Dimensions: 1
+    Number of elements: 1024
+    Storage size: 3190 bytes
+    Attributes:
+      - DIMENSION_LABELS: ['Time (seconds)']
+
+[Dataset] /waterfall/relative_time
+    Shape: (6499,)
+    Data type: float64
+    Dimensions: 1
+    Number of elements: 6499
+    Storage size: 16450 bytes
+    Attributes:
+      - DIMENSION_LABELS: ['Time (seconds)']
+
+[Dataset] /waterfall/scale
+    Shape: (1024,)
+    Data type: float32
+    Dimensions: 1
+    Number of elements: 1024
+    Storage size: 3211 bytes
+    Attributes:
+      - DIMENSION_LABELS: ['Time (seconds)']
+
+[3] Summary
+Total Group: 2
+Total Dataset: 6
+Total Named Datatype: 0
+Total Hard Link: 7
+Total Soft Link: 0
+Total External Link: 0
+Total Broken Link: 0
+Total HDF5 Objects: 8
+Total Links: 7
