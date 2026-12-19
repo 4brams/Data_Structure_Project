@@ -1,10 +1,79 @@
-# 資料結構專題
+# 資料結構專題：衛星觀測資料多重索引與高效查詢引擎
 
-本專案使用 C 語言開發，並透過 Docker 建立一致的編譯環境。以下步驟以 Windows PowerShell 為例；Git 指令也可在 Git Bash 或 macOS/Linux 終端機使用。
+本專案以 **C 語言** 實作核心資料結構索引與查詢引擎，搭配 **`read_h5.py`（`h5py` / `sqlite3`）** 解析 SatNOGS HDF5 衛星觀測檔案，並可透過 Docker 或本地 GCC 編譯執行。
 
 ---
 
-## 開發環境
+## 系統架構（模組化設計，易於增刪）
+
+```text
+Data_Structure_Project/
+├── read_h5.py                 # HDF5 解檔模組：讀取並回傳可用結構化資料，匯出 TSV / SQLite，或直接導入 C 引擎
+├── tests/
+│   └── test_engine.c          # 自動化單元與整合測試（含真實 .h5 匯入驗證）
+└── src/
+    ├── main.c                 # 資料庫主程式（支援 CLI 參數與互動式 REPL）
+    ├── Makefile               # 支援模組編譯與選用套件開關 (ENABLE_SQLITE / ENABLE_HDF5 / ENABLE_REDIS / ENABLE_ASAN)
+    ├── model/
+    │   └── observation.{h,c}  # Observation 核心資料結構與集合運算（交集/聯集/差集）
+    ├── ds/                    # 自製資料結構層（完全獨立，方便單獨增刪或替換）
+    │   ├── hash_table.{h,c}   # NameHashTable (衛星名稱->觀測清單) & IdHashTable (ID->觀測)，Separate Chaining
+    │   ├── avl_tree.{h,c}     # AVL Tree (時間/頻率範圍查詢，重複鍵值以 Linked List 串接)
+    │   ├── stack.{h,c}        # Stack (中序轉後序 Shunting-yard 與運算求值)
+    │   ├── min_heap.{h,c}     # Size-K Min Heap (Top-K 最強訊號查詢)
+    │   └── queue.{h,c}        # FIFO Queue (多檔批次匯入佇列)
+    ├── engine/                # 核心協調與查詢層
+    │   ├── db_engine.{h,c}    # SatnogsDB Index Manager（統一管理紀錄與各索引）
+    │   └── query_engine.{h,c} # Query Engine（解析 A AND (B OR C)、索引派送、集合交聯集）
+    └── adapters/              # 外部工具整合與效能比較層
+        ├── importer.{h,c}     # Queue 批次匯入 TSV / 呼叫 read_h5.py 解 .h5（預留 USE_HDF5 C API）
+        └── ext_benchmark.{h,c}# 自製索引 vs 線性掃描基準測試（預留 USE_SQLITE / USE_REDIS 比較）
+```
+
+---
+
+## 快速開始（Windows / Linux / Docker）
+
+### 1. 使用 `read_h5.py` 解析 HDF5 並匯出資料
+
+```powershell
+# 解析並印出結構化 JSON
+python read_h5.py --file 95788349-52e7-4b54-9c05-60d8722b9ca1.h5 --json
+
+# 掃描整個資料夾的 .h5 檔，匯出 TSV 與 SQLite，並比較 SQLite 查詢耗時
+python read_h5.py --dir . --out fetched_data/observations.tsv --sqlite fetched_data/observations.db --bench-sqlite
+```
+
+### 2. 編譯與執行 C 資料庫引擎
+
+**在 Windows（MSYS2 / MinGW GCC）：**
+
+```powershell
+cd src
+gcc -Wall -Wextra -O2 -g -I. main.c model/observation.c ds/hash_table.c ds/avl_tree.c ds/stack.c ds/min_heap.c ds/queue.c engine/db_engine.c engine/query_engine.c adapters/importer.c adapters/ext_benchmark.c -o main.exe -lm
+.\main.exe --import ..\95788349-52e7-4b54-9c05-60d8722b9ca1.h5
+```
+
+**也可由 `read_h5.py` 一鍵解析並直接導入 C 引擎：**
+
+```powershell
+python read_h5.py --dir . --run-db src/main.exe --query "sat=PEARL-1B AND freq>=400M" --topk 10
+```
+
+**互動式指令範例：**
+
+```text
+satnogs> import ../95788349-52e7-4b54-9c05-60d8722b9ca1.h5
+satnogs> stats
+satnogs> query sat=PEARL-1B AND (time>=2026-11-01 OR freq>=400M)
+satnogs> postfix A AND (B OR C)
+satnogs> topk 10
+satnogs> bench 10000
+```
+
+---
+
+## 開發環境（Docker）
 
 ### 準備工具
 
