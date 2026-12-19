@@ -1,2 +1,9 @@
 .vscode
 .txt
+*.exe
+src/main
+src/test_engine
+src/data/
+fetched_data/
+__pycache__/
+*.pyc
